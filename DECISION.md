@@ -69,7 +69,7 @@ Source maps, performance monitoring, multi-region scale, LLM-generated answers, 
 - Move similarity search to a vector index.
  
 
- ### low level design
+ ### Low level design
 
 
 1. Structure
