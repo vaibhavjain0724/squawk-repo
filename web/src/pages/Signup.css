@@ -1,0 +1,28 @@
+.signup-success {
+  padding: 22px;
+  border: 1px solid #c8dfd3;
+  border-radius: 8px;
+  background: #f4fbf7;
+}
+
+.signup-success .eyebrow {
+  color: #327b59;
+}
+
+.signup-success h3 {
+  margin: 11px 0 8px;
+  color: var(--ink);
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+
+.signup-success > p:not(.eyebrow) {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.signup-success .login-button {
+  text-decoration: none;
+}
