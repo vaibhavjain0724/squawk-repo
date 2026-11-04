@@ -5,6 +5,8 @@ const { User } = require("./models");
 
 const router = express.Router();
 
+const jwt = require("jsonwebtoken");
+
 // POST /api/auth/signup
 router.post("/signup", async (req, res) => {
   try {
@@ -69,3 +71,69 @@ router.post("/signup", async (req, res) => {
 
 module.exports = router;
  
+
+// POST /api/auth/login
+router.post("/login", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    // 1. Validate input
+    if (!email || !password) {
+      return res.status(400).json({
+        error: "Email and password are required",
+      });
+    }
+
+    // 2. Find user
+    const user = await User.findOne({ email });
+
+    // Use the same response for wrong email and password
+    if (!user) {
+      return res.status(401).json({
+        error: "Invalid email or password",
+      });
+    }
+
+    // 3. Compare submitted password with stored hash
+    const isMatch = await bcrypt.compare(
+      password,
+      user.passwordHash
+    );
+
+    if (!isMatch) {
+      return res.status(401).json({
+        error: "Invalid email or password",
+      });
+    }
+
+    // 4. Generate JWT
+    const token = jwt.sign(
+      {
+        id: user._id,
+        role: user.role,
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "1h",
+      }
+    );
+
+    // 5. Return token
+    res.status(200).json({
+      message: "Login successful",
+      token,
+      user: {
+        id: user._id,
+        email: user.email,
+        role: user.role,
+      },
+    });
+
+  } catch (error) {
+    console.error("Login error:", error);
+
+    res.status(500).json({
+      error: "Internal server error",
+    });
+  }
+});
