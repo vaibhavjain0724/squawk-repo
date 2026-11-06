@@ -1,0 +1,295 @@
+:root {
+  --shell-bg: #121516;
+  --sidebar-bg: #0e1011;
+  --surface: #171b1d;
+  --surface-raised: #1c2123;
+  --line: #2a3032;
+  --line-soft: #202628;
+  --text: #edf0ed;
+  --text-secondary: #9aa4a2;
+  --text-muted: #66706e;
+  --accent: #e2744d;
+  --accent-dim: rgba(226, 116, 77, 0.12);
+  --success: #79b693;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--shell-bg);
+  color: var(--text);
+}
+
+.console-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 218px minmax(0, 1fr);
+  background: var(--shell-bg);
+  color: var(--text);
+}
+
+.console-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 22px 12px 14px;
+  border-right: 1px solid var(--line-soft);
+  background: var(--sidebar-bg);
+}
+
+.console-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 10px;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 720;
+  letter-spacing: -0.05em;
+  text-decoration: none;
+}
+
+ .dashboard-mark {
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: 7px;
+  background: var(--accent);
+  fill: none;
+  stroke: #fffaf6;
+  stroke-linecap: square;
+  stroke-width: 1.8;
+}
+.workspace-label {
+  display: grid;
+  gap: 4px;
+  margin: 37px 10px 14px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.workspace-label span {
+  color: var(--text-muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.workspace-label strong {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.console-nav {
+  display: grid;
+  gap: 2px;
+}
+
+.console-nav a {
+  position: relative;
+  display: block;
+  padding: 9px 10px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.console-nav a span {
+  display: inline-block;
+  width: 29px;
+  color: var(--text-muted);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.console-nav a::before {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 0;
+  width: 2px;
+  content: "";
+  background: transparent;
+}
+
+.console-nav a:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.console-nav a.active {
+  background: var(--accent-dim);
+  color: #f2a084;
+}
+
+.console-nav a.active::before {
+  background: var(--accent);
+}
+
+.console-nav a.active span {
+  color: var(--accent);
+}
+
+.console-sidebar-footer {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.settings-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.settings-link:hover {
+  color: var(--text-secondary);
+}
+
+.settings-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--text-muted);
+}
+
+.account-button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px;
+  border: 1px solid var(--line-soft);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-button:hover {
+  border-color: var(--line);
+  background: var(--surface-raised);
+}
+
+.account-button > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+
+.account-button strong {
+  font-size: 11px;
+  font-weight: 620;
+}
+
+.account-button small {
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.account-button b {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.account-initials {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  background: #30383a;
+  color: #dbe1de;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.console-content {
+  min-width: 0;
+}
+
+.console-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 34px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.console-topbar p {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.console-topbar p span,
+.console-topbar p b {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.topbar-action {
+  height: 29px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.topbar-action:hover {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.console-main {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 37px 46px 58px;
+}
+
+@media (max-width: 720px) {
+  .console-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .console-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 22px 12px 14px;
+  overflow-y: auto;
+  border-right: 1px solid var(--line-soft);
+  background: var(--sidebar-bg);
+}
+
+  .console-topbar {
+    padding-inline: 20px;
+  }
+
+  .console-main {
+    padding: 28px 20px 40px;
+  }
+}
