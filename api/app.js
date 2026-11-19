@@ -1,15 +1,20 @@
-
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
+
 const authRoutes = require("./auth");
+const projectRoutes = require("./routes/projects");
+const ingestRoutes = require("./routes/ingest");
+const issueRoutes = require("./routes/issues");
 
 const app = express();
 
+// 1. Global middleware
 app.use(helmet());
-app.use(cors()); // We'll restrict origins when we configure deployment.
+app.use(cors());
 app.use(express.json({ limit: "50kb" }));
 
+// 2. Health check
 app.get("/health", (req, res) => {
   res.status(200).json({
     status: "OK",
@@ -17,14 +22,18 @@ app.get("/health", (req, res) => {
   });
 });
 
+// 3. API routes
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/projects", projectRoutes);
+app.use("/api/v1", ingestRoutes);
+app.use("/api/v1/projects", issueRoutes);
 
-// Unknown routes return JSON, not Express's default HTML.
+// 4. 404 handler
 app.use((req, res) => {
   res.status(404).json({ error: "Route not found" });
 });
 
-// Central error handler.
+// 5. Central error handler
 app.use((err, req, res, next) => {
   if (res.headersSent) {
     return next(err);
@@ -39,7 +48,6 @@ app.use((err, req, res, next) => {
   }
 
   console.error(err);
-
   res.status(500).json({ error: "Internal server error" });
 });
 
