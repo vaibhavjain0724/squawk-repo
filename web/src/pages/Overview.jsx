@@ -1,114 +1,65 @@
+/* oxlint-disable react/set-state-in-effect -- Remote issue data is intentionally synchronized in effects. */
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-// import "./Overview.css";
+import { getIssues } from "../services/api";
+import { useAuth } from "../components/AuthProvider";
+import { EmptyState, ErrorState, LoadingState } from "../components/PageState";
+import { useProjects } from "../components/ProjectProvider";
 
-function Metric({ label, value, detail, tone = "neutral" }) {
-  return (
-    <div className={`metric metric--${tone}`}>
-      <p>{label}</p>
-      <strong>{value}</strong>
-      <span>{detail}</span>
-    </div>
-  );
+function formatDate(value) {
+  return value ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)) : "—";
 }
 
-function Overview() {
-  return (
-    <section className="health-overview">
-      <header className="health-heading">
-        <div>
-          <p className="section-label">System status</p>
-          <h1>Production health</h1>
-          <p className="heading-copy">
-            A clear view of errors reported across your applications.
-          </p>
-        </div>
+export default function Overview() {
+  const { token } = useAuth();
+  const { selectedProject } = useProjects();
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-        <button type="button" className="range-control">
-          Last 14 days <span aria-hidden="true">⌄</span>
-        </button>
+  const loadIssues = useCallback(async () => {
+    if (!selectedProject) return;
+    setIsLoading(true);
+    setError("");
+    try {
+      setData(await getIssues(token, selectedProject.id || selectedProject._id, { status: "open", limit: 5 }));
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [token, selectedProject]);
+
+  // This effect synchronizes the overview list with server data.
+  // oxlint-disable-next-line react/set-state-in-effect
+  useEffect(() => {
+    loadIssues();
+  }, [loadIssues]);
+
+  return (
+    <section className="page-stack">
+      <header className="page-heading">
+        <div>
+          <h1>{selectedProject ? selectedProject.name : "Your workspace"}</h1>
+          <p>{selectedProject ? "Current project health, based on data received by Squawk." : "Create a project to start receiving and grouping application errors."}</p>
+        </div>
       </header>
 
-      <section className="health-summary" aria-label="Issue summary">
-        <Metric
-          label="Events received"
-          value="0"
-          detail="No events in this period"
-        />
-        <Metric
-          label="Open issues"
-          value="0"
-          detail="Nothing requires attention"
-          tone="open"
-        />
-        <Metric
-          label="New issues"
-          value="0"
-          detail="No new regressions"
-        />
-      </section>
-
-      <section className="activity-section" aria-labelledby="activity-heading">
-        <div className="section-bar">
-          <div>
-            <p className="section-label">Event volume</p>
-            <h2 id="activity-heading">Error activity</h2>
-          </div>
-          <span className="activity-status">
-            <i /> No events recorded
-          </span>
-        </div>
-
-        <div className="activity-empty">
-          <div className="activity-axis" aria-hidden="true">
-            <span>0</span>
-            <span>0</span>
-            <span>0</span>
-            <span>0</span>
-          </div>
-
-          <div className="activity-message">
-            <strong>Waiting for the first event.</strong>
-            <p>
-              Create a project, add the SDK, and Squawk will start grouping
-              application errors here.
-            </p>
-            <Link to="/projects">Create a project →</Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="issues-section" aria-labelledby="issues-heading">
-        <div className="section-bar">
-          <div>
-            <p className="section-label">Ranked by occurrence</p>
-            <h2 id="issues-heading">Frequent issues</h2>
-          </div>
-          <Link to="/issues" className="text-link">
-            Open issue inbox →
-          </Link>
-        </div>
-
-        <div className="issue-table" role="table" aria-label="Frequent issues">
-          <div className="issue-table-head" role="row">
-            <span role="columnheader">Issue</span>
-            <span role="columnheader">Project</span>
-            <span role="columnheader">Events</span>
-            <span role="columnheader">Last seen</span>
-          </div>
-
-          <div className="issue-table-empty" role="row">
-            <div role="cell">
-              <span className="empty-state-marker">—</span>
-              <div>
-                <strong>No issues yet</strong>
-                <p>Your issue inbox will populate after the first event arrives.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {!selectedProject && <EmptyState title="Start with a project" description="A project provides the ingestion key that connects your application to Squawk." action={<Link className="button" to="/projects">Create a project</Link>} />}
+      {selectedProject && (
+        <>
+          <section className="workspace-section overview-notice">
+            <div><h2>Activity analytics are not available yet</h2><p>The current API provides issue and event detail, but no project statistics or time-series endpoint. This page intentionally does not invent metrics.</p></div>
+          </section>
+          <section className="workspace-section">
+            <div className="section-heading"><div><h2>Open issues</h2><p>The five most recently seen open issues for this project.</p></div><Link className="text-link" to="/issues">View issue inbox →</Link></div>
+            {isLoading && <LoadingState label="Loading open issues…" />}
+            {!isLoading && error && <ErrorState message={error} onRetry={loadIssues} />}
+            {!isLoading && !error && data?.issues.length === 0 && <EmptyState title="No open issues" description="When the SDK sends an error, Squawk will group it here." />}
+            {!isLoading && !error && data?.issues.length > 0 && <div className="issue-list">{data.issues.map((issue) => <Link className="issue-row" key={issue._id} to={`/issues/${issue._id}`}><span className={`status-dot status-dot--${issue.status}`} /><span className="issue-main"><strong>{issue.title}</strong><small>{issue.type}</small></span><span className="issue-count"><b>{issue.count}</b> events</span><time>{formatDate(issue.lastSeen)}</time></Link>)}</div>}
+          </section>
+        </>
+      )}
     </section>
   );
 }
-
-export default Overview;

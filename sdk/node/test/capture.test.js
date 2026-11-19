@@ -160,3 +160,119 @@ test("SDK returns failure after exhausting network retries", async (t) => {
   assert.equal(result.status, "failed");
   assert.equal(calls, 3);
 });
+
+test("SDK rejects invalid configuration", () => {
+  assert.throws(
+    () => Squawk.init({ apiKey: "" }),
+    /apiKey is required/
+  );
+
+  assert.throws(
+    () => Squawk.init({
+      apiKey: "sq_test_key",
+      endpoint: "not-a-url"
+    }),
+    /valid URL/
+  );
+
+  assert.throws(
+    () => Squawk.init({
+      apiKey: "sq_test_key",
+      maxRetries: -1
+    }),
+    /maxRetries/
+  );
+
+  assert.throws(
+    () => Squawk.init({
+      apiKey: "sq_test_key",
+      timeoutMs: 0
+    }),
+    /timeoutMs/
+  );
+});
+
+test("SDK captures custom messages", async (t) => {
+  let sentEvent;
+
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    sentEvent = JSON.parse(options.body);
+
+    return { ok: true, status: 202 };
+  });
+
+  Squawk.init({ apiKey: "sq_test_key" });
+
+  const result = await Squawk.captureMessage(
+    "Payment processing is slow"
+  );
+
+  assert.equal(result.status, "sent");
+  assert.equal(sentEvent.type, "Message");
+  assert.equal(sentEvent.message, "Payment processing is slow");
+  assert.equal(sentEvent.stack, null);
+});
+
+test("SDK attaches user and application context", async (t) => {
+  let sentEvent;
+
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    sentEvent = JSON.parse(options.body);
+
+    return { ok: true, status: 202 };
+  });
+
+  Squawk.init({ apiKey: "sq_test_key" });
+
+  Squawk.setUser({
+    id: "user_123"
+  });
+
+  Squawk.setContext({
+    page: "/checkout",
+    plan: "premium"
+  });
+
+  await Squawk.captureException(
+    new Error("Payment failed")
+  );
+
+  assert.deepEqual(sentEvent.user, {
+    id: "user_123"
+  });
+
+  assert.deepEqual(sentEvent.context, {
+    page: "/checkout",
+    plan: "premium"
+  });
+});
+
+test("SDK Express middleware captures and forwards errors", async (t) => {
+  let calls = 0;
+
+  t.mock.method(globalThis, "fetch", async () => {
+    calls++;
+
+    return { ok: true, status: 202 };
+  });
+
+  Squawk.init({ apiKey: "sq_test_key" });
+
+  const error = new Error("Express route failed");
+  let forwardedError;
+
+  Squawk.expressErrorHandler(
+    error,
+    {
+      path: "/checkout",
+      method: "POST"
+    },
+    {},
+    (err) => {
+      forwardedError = err;
+    }
+  );
+
+  assert.equal(forwardedError, error);
+  assert.equal(calls, 1);
+});

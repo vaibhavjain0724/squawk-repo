@@ -1,20 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { signupUser } from "../services/api";
+import BrandMark from "../components/BrandMark";
+import { useAuth } from "../components/AuthProvider";
 import "./Login.css";
 
-function SquawkMark() {
-  return (
-    <svg className="squawk-mark" viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M7 16h18" />
-      <path d="M16 7v18" />
-      <path d="M10.3 10.3l11.4 11.4" />
-      <path d="M21.7 10.3L10.3 21.7" />
-    </svg>
-  );
-}
-
 function Signup() {
+  const { signup } = useAuth();
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -56,7 +47,7 @@ function Signup() {
     try {
       setLoading(true);
 
-      await signupUser({
+      await signup({
         email: formData.email,
         password: formData.password,
       });
@@ -73,7 +64,7 @@ function Signup() {
     <main className="login-page">
       <aside className="login-aside" aria-label="About Squawk">
         <Link to="/" className="login-brand" aria-label="Squawk home">
-          <SquawkMark />
+          <BrandMark className="squawk-mark" />
           <span>Squawk</span>
         </Link>
 
@@ -98,7 +89,7 @@ function Signup() {
       <section className="login-panel" aria-labelledby="signup-title">
         <div className="login-content">
           <Link to="/" className="mobile-brand" aria-label="Squawk home">
-            <SquawkMark />
+            <BrandMark className="squawk-mark" />
             <span>Squawk</span>
           </Link>
 

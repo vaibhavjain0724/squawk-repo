@@ -1,26 +1,13 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { loginUser } from "../services/api";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import BrandMark from "../components/BrandMark";
+import { useAuth } from "../components/AuthProvider";
 import "./Login.css";
-
-function SquawkMark() {
-  return (
-    <svg
-      className="squawk-mark"
-      viewBox="0 0 32 32"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M7 16h18" />
-      <path d="M16 7v18" />
-      <path d="M10.3 10.3l11.4 11.4" />
-      <path d="M21.7 10.3L10.3 21.7" />
-    </svg>
-  );
-}
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
 
   const [formData, setFormData] = useState({
     email: "",
@@ -52,12 +39,8 @@ function Login() {
     try {
       setLoading(true);
 
-      const data = await loginUser(formData);
-
-      sessionStorage.setItem("token", data.token);
-      sessionStorage.setItem("user", JSON.stringify(data.user));
-
-      navigate("/dashboard");
+      await login(formData);
+      navigate(location.state?.from?.pathname || "/dashboard", { replace: true });
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -69,7 +52,7 @@ function Login() {
     <main className="login-page">
       <aside className="login-aside" aria-label="About Squawk">
         <Link to="/" className="login-brand" aria-label="Squawk home">
-          <SquawkMark />
+          <BrandMark className="squawk-mark" />
           <span>Squawk</span>
         </Link>
 
@@ -95,7 +78,7 @@ function Login() {
       <section className="login-panel" aria-labelledby="login-title">
         <div className="login-content">
           <Link to="/" className="mobile-brand" aria-label="Squawk home">
-            <SquawkMark />
+            <BrandMark className="squawk-mark" />
             <span>Squawk</span>
           </Link>
 

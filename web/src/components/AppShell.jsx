@@ -1,35 +1,37 @@
-import { NavLink, Outlet } from "react-router-dom";
-import "./AppShell.css";
-// AppShell.jsx
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import "../styles/Dashboard.css";
-function SquawkMark() {
-  return (
-    <svg
-      className="dashboard-mark"
-      viewBox="0 0 32 32"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M7 16h18" />
-      <path d="M16 7v18" />
-      <path d="M10.3 10.3l11.4 11.4" />
-      <path d="M21.7 10.3L10.3 21.7" />
-    </svg>
-  );
-}
+import BrandMark from "./BrandMark";
+import { useAuth } from "./AuthProvider";
+import { projectId, useProjects } from "./ProjectProvider";
 
 function AppShell() {
+  const { user, logout } = useAuth();
+  const { projects, selectedProjectId, selectProject } = useProjects();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const pageName = location.pathname.startsWith("/issues")
+    ? "Issues"
+    : location.pathname.startsWith("/projects")
+      ? "Projects"
+      : "Overview";
+  const initials = (user?.email || "U").slice(0, 2).toUpperCase();
+
+  function handleLogout() {
+    logout();
+    navigate("/login", { replace: true });
+  }
+
   return (
     <div className="console-shell">
       <aside className="console-sidebar">
         <NavLink to="/dashboard" className="console-brand">
-          <SquawkMark />
+          <BrandMark className="dashboard-mark" />
           <span>squawk</span>
         </NavLink>
 
         <div className="workspace-label">
           <span>Workspace</span>
-          <strong>Personal</strong>
+          <strong>{user?.email || "Your workspace"}</strong>
         </div>
 
         <nav className="console-nav" aria-label="Main navigation">
@@ -45,19 +47,32 @@ function AppShell() {
         </nav>
 
         <div className="console-sidebar-footer">
-          <button type="button" className="settings-link">
-            <span className="settings-dot" />
-            Workspace settings
-          </button>
+          <label className="sidebar-project-picker">
+            <span>Active project</span>
+            <select
+              value={selectedProjectId}
+              onChange={(event) => selectProject(event.target.value)}
+              aria-label="Active project"
+            >
+              <option value="">No project selected</option>
+              {projects.map((project) => (
+                <option key={projectId(project)} value={projectId(project)}>
+                  {project.name}
+                </option>
+              ))}
+            </select>
+          </label>
 
-          <button type="button" className="account-button">
-            <span className="account-initials">VJ</span>
+          <div className="account-row">
+            <span className="account-initials">{initials}</span>
             <span>
-              <strong>Vaibhav Jain</strong>
-              <small>Account menu</small>
+              <strong>{user?.email || "Signed in"}</strong>
+              <small>Authenticated account</small>
             </span>
-            <b aria-hidden="true">⌄</b>
-          </button>
+            <button type="button" className="quiet-button" onClick={handleLogout}>
+              Log out
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -66,12 +81,9 @@ function AppShell() {
           <p>
             <span>Squawk</span>
             <b>/</b>
-            Overview
+            {pageName}
           </p>
-
-          <button type="button" className="topbar-action">
-            All projects <span aria-hidden="true">⌄</span>
-          </button>
+          <NavLink to="/projects" className="topbar-action">Manage projects</NavLink>
         </header>
 
         <main className="console-main">
