@@ -3,6 +3,7 @@ const express = require("express");
 
 const { authenticateIngestion } =
   require("../middleware/ingestAuth");
+const { rateLimitIngestion } = require("../middleware/rateLimit");
 
 const { scrubEvent } = require("../services/scrub");
 const { ingestEvent } = require("../services/ingestionService");
@@ -12,6 +13,7 @@ const router = express.Router();
 router.post(
   "/ingest",
   authenticateIngestion,
+  rateLimitIngestion,
   async (req, res) => {
     const {
       eventId,

@@ -53,6 +53,7 @@ require("dotenv").config();
 
 const mongoose = require("mongoose");
 const app = require("./app");
+const { closeRedis, connectRedis } = require("./redis");
 
 const startServer = async () => {
   if (!process.env.MONGODB_URI) {
@@ -63,8 +64,15 @@ const startServer = async () => {
     throw new Error("JWT_SECRET must be at least 32 characters");
   }
 
+  if (!process.env.REDIS_URL) {
+    throw new Error("REDIS_URL is not configured");
+  }
+
   await mongoose.connect(process.env.MONGODB_URI);
   console.log("MongoDB connected successfully");
+
+  await connectRedis();
+  console.log("Redis connected successfully");
 
   const PORT = process.env.PORT || 5000;
 
@@ -76,6 +84,7 @@ const startServer = async () => {
     console.log(`${signal} received. Shutting down...`);
 
     server.close(async () => {
+      await closeRedis();
       await mongoose.connection.close();
       process.exit(0);
     });

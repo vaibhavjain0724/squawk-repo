@@ -11,12 +11,15 @@ process.env.JWT_SECRET = "test-secret-that-is-at-least-32-characters";
 const app = require("../app");
 const { User, Project, Issue, Event } = require("../models");
 const { generateApiKey, hashApiKey } = require("../services/apiKey");
+const { setRedisClientForTests } = require("../redis");
+const { createRedisMock } = require("./redisMock");
 
 let mongoServer;
 let project;
 let apiKey;
 
 before(async () => {
+  setRedisClientForTests(createRedisMock());
   mongoServer = await MongoMemoryServer.create();
   await mongoose.connect(mongoServer.getUri());
 });
