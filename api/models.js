@@ -53,6 +53,16 @@ const projectSchema = new mongoose.Schema(
       type: String,
       enum: ["active", "disabled"],
       default: "active"
+    },
+    browserKeyHash: {
+      type: String,
+      unique: true,
+      sparse: true,
+      select: false
+    },
+
+    browserKeyPrefix: {
+      type: String
     }
   },
   { timestamps: true }

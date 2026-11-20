@@ -1,4 +1,3 @@
-
 const { Project } = require("../models");
 const { hashApiKey } = require("../services/apiKey");
 
@@ -14,9 +13,14 @@ async function authenticateIngestion(req, res, next) {
 
     const apiKeyHash = hashApiKey(apiKey);
 
-    const project = await Project.findOne({
-      apiKeyHash
-    });
+    // Identify the credential type using its public prefix.
+    const isBrowserKey = apiKey.startsWith("sq_pub_");
+
+    const project = await Project.findOne(
+      isBrowserKey
+        ? { browserKeyHash: apiKeyHash }
+        : { apiKeyHash }
+    );
 
     if (!project) {
       return res.status(401).json({
@@ -31,10 +35,11 @@ async function authenticateIngestion(req, res, next) {
     }
 
     req.project = project;
+    req.credentialType = isBrowserKey ? "browser" : "server";
 
-    next();
+    return next();
   } catch (error) {
-    next(error);
+    return next(error);
   }
 }
 

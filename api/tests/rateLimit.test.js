@@ -6,7 +6,7 @@ const { MongoMemoryServer } = require("mongodb-memory-server");
 
 process.env.JWT_SECRET = "test-secret-that-is-at-least-32-characters";
 process.env.RATE_LIMIT_MAX = "2";
-process.env.RATE_LIMIT_WINDOW_MS = "30";
+process.env.RATE_LIMIT_WINDOW_MS = "1000";
 
 const app = require("../app");
 const { setRedisClientForTests } = require("../redis");
@@ -126,6 +126,6 @@ test("allows requests again after the fixed window expires", async () => {
   await sendEvent("window-2");
   assert.equal((await sendEvent("window-3")).status, 429);
 
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  await new Promise((resolve) => setTimeout(resolve, 1100));
   assert.equal((await sendEvent("window-4")).status, 202);
 });

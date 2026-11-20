@@ -6,6 +6,7 @@ const { Project, Issue, Event } = require("../models");
 const { authenticate } = require("../middleware/auth");
 const {
   generateApiKey,
+  generateBrowserKey,
   hashApiKey
 } = require("../services/apiKey");
 
@@ -21,7 +22,7 @@ async function findOwnedProject(projectId, userId) {
   return Project.findOne({
     _id: projectId,
     owner: userId
-  });
+  }).select("+browserKeyHash");
 }
 
 // Create a project.
@@ -58,12 +59,11 @@ router.post("/", async (req, res) => {
     ingestKey: apiKey
   });
 });
-
-// List projects belonging to the logged-in user.
+ 
 router.get("/", async (req, res) => {
   const projects = await Project.find({
     owner: req.user._id
-  }).select("name status apiKeyPrefix createdAt");
+  }).select("name status apiKeyPrefix browserKeyPrefix createdAt");
 
   return res.status(200).json({ projects });
 });
@@ -113,6 +113,7 @@ router.get("/:projectId", async (req, res) => {
       name: project.name,
       status: project.status,
       apiKeyPrefix: project.apiKeyPrefix,
+      browserKeyPrefix: project.browserKeyPrefix,
       createdAt: project.createdAt
     }
   });
@@ -140,6 +141,87 @@ router.delete("/:projectId", async (req, res) => {
 
   return res.status(200).json({
     message: "Project and associated data deleted"
+  });
+});
+
+// Generate a browser ingestion key.
+router.post("/:projectId/browser-key", async (req, res) => {
+  const project = await findOwnedProject(
+    req.params.projectId,
+    req.user._id
+  );
+
+  if (!project) {
+    return res.status(404).json({
+      error: "Project not found"
+    });
+  }
+  // Do not silently replace an existing browser key.
+  if (project.browserKeyHash) {
+    return res.status(409).json({
+      error: "A browser key already exists. Rotate it instead."
+    });
+  }
+
+  const browserKey = generateBrowserKey();
+
+  project.browserKeyHash = hashApiKey(browserKey);
+  project.browserKeyPrefix = browserKey.slice(0, 15);
+
+  await project.save();
+
+  return res.status(201).json({
+    message: "Browser key generated successfully",
+    browserKey
+  });
+});
+
+// Rotate the browser ingestion key.
+router.post("/:projectId/rotate-browser-key", async (req, res) => {
+  const project = await findOwnedProject(
+    req.params.projectId,
+    req.user._id
+  );
+
+  if (!project) {
+    return res.status(404).json({
+      error: "Project not found"
+    });
+  }
+
+  const browserKey = generateBrowserKey();
+
+  project.browserKeyHash = hashApiKey(browserKey);
+  project.browserKeyPrefix = browserKey.slice(0, 15);
+
+  await project.save();
+
+  return res.status(200).json({
+    message: "Browser key rotated successfully",
+    browserKey
+  });
+});
+
+// Revoke the browser ingestion key.
+router.delete("/:projectId/browser-key", async (req, res) => {
+  const project = await findOwnedProject(
+    req.params.projectId,
+    req.user._id
+  );
+
+  if (!project) {
+    return res.status(404).json({
+      error: "Project not found"
+    });
+  }
+
+  project.browserKeyHash = undefined;
+  project.browserKeyPrefix = undefined;
+
+  await project.save();
+
+  return res.status(200).json({
+    message: "Browser key revoked successfully"
   });
 });
 

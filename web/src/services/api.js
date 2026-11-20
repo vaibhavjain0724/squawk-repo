@@ -45,6 +45,12 @@ export const getProjects = (token) => request("/api/v1/projects", { token });
 export const createProject = (token, body) => request("/api/v1/projects", { method: "POST", body, token });
 export const rotateProjectKey = (token, projectId) =>
   request(`/api/v1/projects/${projectId}/rotate-key`, { method: "POST", token });
+export const createBrowserKey = (token, projectId) =>
+  request(`/api/v1/projects/${projectId}/browser-key`, { method: "POST", token });
+export const rotateBrowserKey = (token, projectId) =>
+  request(`/api/v1/projects/${projectId}/rotate-browser-key`, { method: "POST", token });
+export const revokeBrowserKey = (token, projectId) =>
+  request(`/api/v1/projects/${projectId}/browser-key`, { method: "DELETE", token });
 export const deleteProject = (token, projectId) =>
   request(`/api/v1/projects/${projectId}`, { method: "DELETE", token });
 export const getIssues = (token, projectId, { status, page = 1, limit = 20 } = {}) => {

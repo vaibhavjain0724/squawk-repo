@@ -10,6 +10,7 @@ process.env.JWT_SECRET = "test-secret-that-is-at-least-32-characters";
 
 const app = require("../app");
 const { User, Project } = require("../models");
+const { hashApiKey } = require("../services/apiKey");
 
 let mongoServer;
 let token;
@@ -89,6 +90,25 @@ test("lists only projects owned by the authenticated user", async () => {
   assert.equal(response.body.projects[0].name, "My project");
 });
 
+test("lists browser key metadata without exposing its value", async () => {
+  const created = await request(app)
+    .post("/api/v1/projects")
+    .set("Authorization", `Bearer ${token}`)
+    .send({ name: "Browser metadata" });
+
+  await request(app)
+    .post(`/api/v1/projects/${created.body.project.id}/browser-key`)
+    .set("Authorization", `Bearer ${token}`);
+
+  const response = await request(app)
+    .get("/api/v1/projects")
+    .set("Authorization", `Bearer ${token}`);
+
+  assert.equal(response.status, 200);
+  assert.ok(response.body.projects[0].browserKeyPrefix.startsWith("sq_pub_"));
+  assert.equal("browserKey" in response.body.projects[0], false);
+});
+
 test("rotates the ingestion key", async () => {
   const created = await request(app)
     .post("/api/v1/projects")
@@ -126,4 +146,123 @@ test("rejects project access from another user", async () => {
     .set("Authorization", `Bearer ${otherToken}`);
 
   assert.equal(response.status, 404);
+});
+
+
+test("generates a browser key for a project", async () => {
+  // First create a project.
+  const created = await request(app)
+    .post("/api/v1/projects")
+    .set("Authorization", `Bearer ${token}`)
+    .send({ name: "Browser test" });
+
+  const projectId = created.body.project.id;
+
+  // Request a browser key for that project.
+  const response = await request(app)
+    .post(`/api/v1/projects/${projectId}/browser-key`)
+    .set("Authorization", `Bearer ${token}`);
+
+  assert.equal(response.status, 201);
+  assert.ok(response.body.browserKey.startsWith("sq_pub_"));
+
+  // Retrieve the hash explicitly because select:false hides it.
+  const project = await Project.findById(projectId)
+    .select("+browserKeyHash");
+
+  assert.ok(project.browserKeyHash);
+
+  // The database must not contain the plaintext key.
+  assert.notEqual(
+    project.browserKeyHash,
+    response.body.browserKey
+  );
+});
+
+test("does not generate a second browser key without rotation", async () => {
+  const created = await request(app)
+    .post("/api/v1/projects")
+    .set("Authorization", `Bearer ${token}`)
+    .send({ name: "Browser test" });
+
+  const projectId = created.body.project.id;
+
+  const url = `/api/v1/projects/${projectId}/browser-key`;
+
+  // First generation should succeed.
+  const first = await request(app)
+    .post(url)
+    .set("Authorization", `Bearer ${token}`);
+
+  assert.equal(first.status, 201);
+
+  // Second generation should be rejected.
+  const second = await request(app)
+    .post(url)
+    .set("Authorization", `Bearer ${token}`);
+
+  assert.equal(second.status, 409);
+});
+
+test("rotates a browser key", async () => {
+  const created = await request(app)
+    .post("/api/v1/projects")
+    .set("Authorization", `Bearer ${token}`)
+    .send({ name: "Browser test" });
+
+  const projectId = created.body.project.id;
+
+  const initial = await request(app)
+    .post(`/api/v1/projects/${projectId}/browser-key`)
+    .set("Authorization", `Bearer ${token}`);
+
+  const oldKey = initial.body.browserKey;
+
+  const rotated = await request(app)
+    .post(`/api/v1/projects/${projectId}/rotate-browser-key`)
+    .set("Authorization", `Bearer ${token}`);
+
+  assert.equal(rotated.status, 200);
+  assert.ok(rotated.body.browserKey.startsWith("sq_pub_"));
+
+  assert.notEqual(
+    rotated.body.browserKey,
+    oldKey
+  );
+
+  const project = await Project.findById(projectId)
+    .select("+browserKeyHash");
+
+  assert.equal(
+    project.browserKeyHash,
+    hashApiKey(rotated.body.browserKey)
+  );
+});
+
+
+test("revokes a browser key", async () => {
+  const created = await request(app)
+    .post("/api/v1/projects")
+    .set("Authorization", `Bearer ${token}`)
+    .send({ name: "Browser test" });
+
+  const projectId = created.body.project.id;
+
+  // Generate the key first.
+  await request(app)
+    .post(`/api/v1/projects/${projectId}/browser-key`)
+    .set("Authorization", `Bearer ${token}`);
+
+  // Revoke it.
+  const response = await request(app)
+    .delete(`/api/v1/projects/${projectId}/browser-key`)
+    .set("Authorization", `Bearer ${token}`);
+
+  assert.equal(response.status, 200);
+
+  const project = await Project.findById(projectId)
+    .select("+browserKeyHash");
+
+  assert.equal(project.browserKeyHash, undefined);
+  assert.equal(project.browserKeyPrefix, undefined);
 });

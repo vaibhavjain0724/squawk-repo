@@ -1,10 +1,15 @@
-
 const crypto = require("node:crypto");
 
 function generateApiKey() {
   const secret = crypto.randomBytes(32).toString("hex");
 
   return `sq_${secret}`;
+}
+
+function generateBrowserKey() {
+  const secret = crypto.randomBytes(32).toString("hex");
+
+  return `sq_pub_${secret}`;
 }
 
 function hashApiKey(apiKey) {
@@ -16,5 +21,6 @@ function hashApiKey(apiKey) {
 
 module.exports = {
   generateApiKey,
+  generateBrowserKey,
   hashApiKey
 };

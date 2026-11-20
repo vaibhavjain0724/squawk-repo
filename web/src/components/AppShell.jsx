@@ -13,6 +13,8 @@ function AppShell() {
     ? "Issues"
     : location.pathname.startsWith("/projects")
       ? "Projects"
+      : location.pathname.startsWith("/tutorials")
+        ? "Developer docs"
       : "Overview";
   const initials = (user?.email || "U").slice(0, 2).toUpperCase();
 
@@ -43,6 +45,9 @@ function AppShell() {
           </NavLink>
           <NavLink to="/projects">
             <span>03</span> Projects
+          </NavLink>
+          <NavLink to="/tutorials">
+            <span>04</span> Developer docs
           </NavLink>
         </nav>
 

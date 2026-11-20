@@ -9,6 +9,7 @@ import Login from "./pages/Login";
 import Overview from "./pages/Overview";
 import Projects from "./pages/Projects";
 import Signup from "./pages/Signup";
+import Tutorials from "./pages/Tutorials";
 
 function HomeRedirect() {
   const { isReady, isAuthenticated } = useAuth();
@@ -32,6 +33,7 @@ function App() {
               <Route path="/issues" element={<Issues />} />
               <Route path="/issues/:issueId" element={<IssueDetail />} />
               <Route path="/projects" element={<Projects />} />
+              <Route path="/tutorials" element={<Tutorials />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
