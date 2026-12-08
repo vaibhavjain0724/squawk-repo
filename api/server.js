@@ -6,6 +6,10 @@ const mongoose = require("mongoose");
 const app = require("./app");
 const { closeRedis, connectRedis } = require("./redis");
 const { closeTimescale, connectTimescale } = require("./timescale");
+const {
+  startStreamConsumer,
+  stopStreamConsumer
+} = require("./services/eventStream");
 
 function resolveWorkerCount() {
   const raw = process.env.CLUSTER_WORKERS ?? process.env.WEB_CONCURRENCY;
@@ -45,6 +49,15 @@ const startServer = async () => {
   await connectRedis();
   console.log(`[worker ${process.pid}] Redis connected successfully`);
 
+  try {
+    const started = await startStreamConsumer(`worker-${process.pid}`);
+    if (started) {
+      console.log(`[worker ${process.pid}] Redis Stream consumer group active`);
+    }
+  } catch (error) {
+    console.warn(`[worker ${process.pid}] Redis Stream consumer unavailable: ${error.message}`);
+  }
+
   if (process.env.TIMESCALE_URL) {
     try {
       await connectTimescale();
@@ -63,6 +76,7 @@ const startServer = async () => {
   const shutdown = async (signal) => {
     console.log(`[worker ${process.pid}] ${signal} received. Shutting down...`);
 
+    await stopStreamConsumer();
     server.close(async () => {
       await closeTimescale();
       await closeRedis();

@@ -9,6 +9,7 @@ const { scrubEvent } = require("../services/scrub");
 const { ingestEvent } = require("../services/ingestionService");
 const { invalidateProjectCache } = require("../services/cache");
 const { recordErrorMetric } = require("../services/analytics");
+const { enqueueEvent } = require("../services/eventStream");
 
 const router = express.Router();
 
@@ -99,6 +100,20 @@ router.post(
       user: user || null,
       context: context || null
     });
+
+    const queued = await enqueueEvent({
+      projectId: req.project._id,
+      event,
+      credentialType: req.credentialType
+    });
+
+    if (queued.queued) {
+      return res.status(202).json({
+        message: "Event queued",
+        queued: true,
+        streamId: queued.streamId
+      });
+    }
 
     const result = await ingestEvent(
       req.project._id,

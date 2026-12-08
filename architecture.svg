@@ -138,8 +138,8 @@
 
   <!-- FLOW ARROWS: Cluster -> Redis, MongoDB, TimescaleDB -->
   <path d="M 225 525 L 225 595" class="arrow-ingest" marker-end="url(#arrow-orange)" />
-  <rect x="115" y="546" width="220" height="22" class="flow-bg" />
-  <text x="122" y="561" class="flow-label" style="fill:#ffb49c;">Rate Limit · Cache Read/Write</text>
+  <rect x="92" y="546" width="266" height="22" class="flow-bg" />
+  <text x="100" y="561" class="flow-label" style="fill:#ffb49c;">Streams (XADD/ACK) · Rate Limit · Cache</text>
 
   <path d="M 600 525 L 600 595" class="arrow-db" marker-end="url(#arrow-green)" />
   <rect x="492" y="546" width="216" height="22" class="flow-bg" />
@@ -151,18 +151,18 @@
 
   <!-- ROW 3: DATA STORES (3 Columns) -->
   <!-- Redis -->
-  <rect x="48" y="600" width="352" height="145" class="card-redis" />
-  <text x="70" y="628" class="eyebrow">In-Memory Store</text>
+  <rect x="48" y="600" width="352" height="155" class="card-redis" />
+  <text x="70" y="628" class="eyebrow">In-Memory Store &amp; Event Queue</text>
   <text x="70" y="652" class="box-title">Redis (Valkey / Redis)</text>
-  <rect x="70" y="668" width="148" height="54" class="pill" />
-  <text x="82" y="690" class="pill-text">Rate Limiter</text>
-  <text x="82" y="708" class="box-sub" style="font-size:11px;">Sliding window</text>
-  <rect x="230" y="668" width="148" height="54" class="pill" />
-  <text x="242" y="690" class="pill-text">API Cache</text>
-  <text x="242" y="708" class="box-sub" style="font-size:11px;">Projects &amp; Issues</text>
+  <rect x="70" y="666" width="148" height="36" class="pill" />
+  <text x="82" y="688" class="pill-text">Rate Limiter</text>
+  <rect x="230" y="666" width="148" height="36" class="pill" />
+  <text x="242" y="688" class="pill-text">API Cache</text>
+  <rect x="70" y="708" width="308" height="36" class="pill" style="stroke:#df714b;" />
+  <text x="82" y="730" class="pill-text" style="fill:#ffb49c;">Redis Streams · Event Queue (Consumer Group)</text>
 
   <!-- MongoDB -->
-  <rect x="424" y="600" width="352" height="145" class="card-mongo" />
+  <rect x="424" y="600" width="352" height="155" class="card-mongo" />
   <text x="446" y="628" class="eyebrow" style="fill:#83bd9a;">Document Store</text>
   <text x="446" y="652" class="box-title">MongoDB</text>
   <rect x="446" y="668" width="148" height="54" class="pill" />
@@ -173,7 +173,7 @@
   <text x="618" y="708" class="box-sub" style="font-size:11px;">Fingerprints &amp; stacks</text>
 
   <!-- TimescaleDB -->
-  <rect x="800" y="600" width="352" height="145" class="card-timescale" />
+  <rect x="800" y="600" width="352" height="155" class="card-timescale" />
   <text x="822" y="628" class="eyebrow" style="fill:#c69ec0;">Time-Series DB</text>
   <text x="822" y="652" class="box-title">TimescaleDB (PostgreSQL)</text>
   <rect x="822" y="668" width="148" height="54" class="pill" />
@@ -185,5 +185,5 @@
 
   <!-- Footer -->
   <text x="48" y="800" class="box-sub">Deliberately omitted: Kafka, Microservices, Kubernetes, Elasticsearch, Separate Load Balancer</text>
-  <text x="960" y="800" class="eyebrow" style="fill:#68726f;">SQUAWK ARCHITECTURE v2</text>
+  <text x="960" y="800" class="eyebrow" style="fill:#68726f;">SQUAWK ARCHITECTURE v3</text>
 </svg>
