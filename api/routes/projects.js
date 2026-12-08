@@ -9,6 +9,14 @@ const {
   generateBrowserKey,
   hashApiKey
 } = require("../services/apiKey");
+const {
+  PROJECTS_TTL_SECONDS,
+  getJson,
+  setJson,
+  invalidateUserProjectsCache,
+  invalidateProjectCache,
+  userProjectsKey
+} = require("../services/cache");
 
 const router = express.Router();
 
@@ -48,6 +56,8 @@ router.post("/", async (req, res) => {
     apiKeyPrefix: apiKey.slice(0, 12)
   });
 
+  await invalidateUserProjectsCache(req.user._id);
+
   return res.status(201).json({
     message: "Project created successfully",
     project: {
@@ -61,11 +71,20 @@ router.post("/", async (req, res) => {
 });
  
 router.get("/", async (req, res) => {
+  const cacheKey = userProjectsKey(req.user._id);
+  const cached = await getJson(cacheKey);
+  if (cached) {
+    return res.status(200).json(cached);
+  }
+
   const projects = await Project.find({
     owner: req.user._id
-  }).select("name status apiKeyPrefix browserKeyPrefix createdAt");
+  }).select("name status apiKeyPrefix browserKeyPrefix createdAt").lean();
 
-  return res.status(200).json({ projects });
+  const payload = { projects };
+  await setJson(cacheKey, payload, PROJECTS_TTL_SECONDS);
+
+  return res.status(200).json(payload);
 });
 
 // Rotate the project's ingestion key.
@@ -87,6 +106,7 @@ router.post("/:projectId/rotate-key", async (req, res) => {
   project.apiKeyPrefix = apiKey.slice(0, 12);
 
   await project.save();
+  await invalidateUserProjectsCache(req.user._id);
 
   return res.status(200).json({
     message: "Ingestion key rotated successfully",
@@ -138,6 +158,10 @@ router.delete("/:projectId", async (req, res) => {
   ]);
 
   await project.deleteOne();
+  await Promise.all([
+    invalidateUserProjectsCache(req.user._id),
+    invalidateProjectCache(project._id)
+  ]);
 
   return res.status(200).json({
     message: "Project and associated data deleted"
@@ -169,6 +193,7 @@ router.post("/:projectId/browser-key", async (req, res) => {
   project.browserKeyPrefix = browserKey.slice(0, 15);
 
   await project.save();
+  await invalidateUserProjectsCache(req.user._id);
 
   return res.status(201).json({
     message: "Browser key generated successfully",
@@ -195,6 +220,7 @@ router.post("/:projectId/rotate-browser-key", async (req, res) => {
   project.browserKeyPrefix = browserKey.slice(0, 15);
 
   await project.save();
+  await invalidateUserProjectsCache(req.user._id);
 
   return res.status(200).json({
     message: "Browser key rotated successfully",
@@ -219,6 +245,7 @@ router.delete("/:projectId/browser-key", async (req, res) => {
   project.browserKeyPrefix = undefined;
 
   await project.save();
+  await invalidateUserProjectsCache(req.user._id);
 
   return res.status(200).json({
     message: "Browser key revoked successfully"

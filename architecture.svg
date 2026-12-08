@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" width="1200" height="820" role="img" aria-label="Squawk High-Level Architecture Diagram">
+  <defs>
+    <style>
+      .bg { fill: #0e1112; }
+      .grid-line { stroke: #181d1f; stroke-width: 1; }
+      .title { fill: #edf1ee; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+      .subtitle { fill: #9ba5a2; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; }
+      .eyebrow { fill: #df714b; font-family: "SFMono-Regular", Consolas, monospace; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+      .card { fill: #171b1c; stroke: #2b3132; stroke-width: 1.5; rx: 10; }
+      .card-cluster { fill: #131718; stroke: #df714b; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 12; }
+      .card-worker { fill: #1b2022; stroke: #363e40; stroke-width: 1.5; rx: 8; }
+      .card-redis { fill: #191816; stroke: #d4885a; stroke-width: 1.5; rx: 10; }
+      .card-mongo { fill: #151c18; stroke: #639e7a; stroke-width: 1.5; rx: 10; }
+      .card-react { fill: #161a21; stroke: #5f86c4; stroke-width: 1.5; rx: 10; }
+      .box-title { fill: #edf1ee; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 15px; font-weight: 650; }
+      .box-sub { fill: #9ba5a2; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; }
+      .pill { fill: #23292b; stroke: #343d3f; stroke-width: 1; rx: 5; }
+      .pill-text { fill: #cbd3ce; font-family: "SFMono-Regular", Consolas, monospace; font-size: 11px; font-weight: 600; }
+      .tag-accent { fill: rgba(223, 113, 75, 0.16); stroke: #df714b; stroke-width: 1; rx: 4; }
+      .tag-accent-text { fill: #ffb49c; font-family: "SFMono-Regular", Consolas, monospace; font-size: 10px; font-weight: 700; }
+      .tag-green { fill: rgba(131, 189, 154, 0.14); stroke: #639e7a; stroke-width: 1; rx: 4; }
+      .tag-green-text { fill: #a9dfba; font-family: "SFMono-Regular", Consolas, monospace; font-size: 10px; font-weight: 700; }
+      .arrow-ingest { stroke: #df714b; stroke-width: 2; fill: none; }
+      .arrow-dash { stroke: #7aa2f7; stroke-width: 2; fill: none; }
+      .arrow-db { stroke: #83bd9a; stroke-width: 2; fill: none; }
+      .arrow-cluster { stroke: #68726f; stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; }
+      .flow-label { fill: #edf1ee; font-family: "SFMono-Regular", Consolas, monospace; font-size: 10.5px; font-weight: 600; }
+      .flow-bg { fill: #0e1112; }
+    </style>
+
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#df714b" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7aa2f7" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#83bd9a" />
+    </marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#68726f" />
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect class="bg" width="1200" height="820" />
+  <g opacity="0.45">
+    <line class="grid-line" x1="0" y1="100" x2="1200" y2="100" />
+    <line class="grid-line" x1="0" y1="260" x2="1200" y2="260" />
+    <line class="grid-line" x1="0" y1="540" x2="1200" y2="540" />
+    <line class="grid-line" x1="0" y1="740" x2="1200" y2="740" />
+  </g>
+
+  <!-- Header -->
+  <text x="48" y="44" class="eyebrow">SQUAWK — LOCKED ARCHITECTURE</text>
+  <text x="48" y="72" class="title">Modular Monolith · Node.js Cluster · Redis · MongoDB</text>
+  <text x="845" y="70" class="subtitle">Simple, single-deployment error monitoring</text>
+
+  <!-- ROW 1: CLIENTS -->
+  <!-- Customer Applications -->
+  <rect x="48" y="120" width="490" height="115" class="card" />
+  <text x="72" y="148" class="eyebrow">Customer Applications</text>
+  <text x="72" y="170" class="box-title">Error Capture SDKs</text>
+  <rect x="72" y="186" width="195" height="32" class="pill" />
+  <text x="88" y="206" class="pill-text">squawk-node-sdk (sq_...)</text>
+  <rect x="282" y="186" width="232" height="32" class="pill" />
+  <text x="298" y="206" class="pill-text">squawk-browser-sdk (sq_pub_...)</text>
+
+  <!-- React Dashboard -->
+  <rect x="662" y="120" width="490" height="115" class="card-react" />
+  <text x="686" y="148" class="eyebrow" style="fill:#7aa2f7;">Developer UI</text>
+  <text x="686" y="170" class="box-title">React Dashboard (Vite)</text>
+  <text x="686" y="191" class="box-sub">Issues · Event Stack Traces · Projects · Demo Playground</text>
+  <rect x="686" y="202" width="130" height="20" class="pill" />
+  <text x="698" y="216" class="pill-text" style="font-size:10px;">JWT Auth (Bearer)</text>
+
+  <!-- FLOW ARROWS: Clients -> Cluster -->
+  <path d="M 293 235 L 293 305" class="arrow-ingest" marker-end="url(#arrow-orange)" />
+  <rect x="195" y="254" width="196" height="22" class="flow-bg" />
+  <text x="202" y="269" class="flow-label" style="fill:#ffb49c;">POST /api/v1/ingest (202)</text>
+
+  <path d="M 907 235 L 907 305" class="arrow-dash" marker-end="url(#arrow-blue)" />
+  <rect x="795" y="254" width="224" height="22" class="flow-bg" />
+  <text x="802" y="269" class="flow-label" style="fill:#9ab8ff;">GET /projects, /issues (Cached)</text>
+
+  <!-- ROW 2: NODE.JS CLUSTER -->
+  <rect x="48" y="310" width="1104" height="215" class="card-cluster" />
+  <text x="72" y="338" class="eyebrow">Node.js Cluster — Express API Tier</text>
+
+  <!-- Primary Process -->
+  <rect x="72" y="356" width="225" height="142" class="card" />
+  <text x="92" y="384" class="box-title">Primary Process</text>
+  <text x="92" y="405" class="box-sub">Manages worker lifecycle</text>
+  <text x="92" y="424" class="box-sub">• Forks Express workers</text>
+  <text x="92" y="442" class="box-sub">• Respawns on crash</text>
+  <text x="92" y="460" class="box-sub">• Forwards SIGTERM/INT</text>
+  <rect x="92" y="472" width="188" height="18" class="tag-accent" />
+  <text x="100" y="485" class="tag-accent-text">CLUSTER_WORKERS (default ≤ 2)</text>
+
+  <!-- Cluster fork arrows -->
+  <path d="M 297 398 L 352 398" class="arrow-cluster" marker-end="url(#arrow-gray)" />
+  <path d="M 297 458 L 330 458 L 330 427 L 352 427" class="arrow-cluster" marker-end="url(#arrow-gray)" />
+
+  <!-- Worker 1 -->
+  <rect x="358" y="356" width="366" height="142" class="card-worker" />
+  <text x="378" y="384" class="box-title">Worker 1 — Express API</text>
+  <rect x="598" y="368" width="108" height="20" class="tag-green" />
+  <text x="608" y="382" class="tag-green-text">SHARED PORT</text>
+  <text x="378" y="406" class="box-sub">Modular Monolith Handlers:</text>
+  <rect x="378" y="420" width="66" height="26" class="pill" />
+  <text x="394" y="437" class="pill-text">Auth</text>
+  <rect x="452" y="420" width="82" height="26" class="pill" />
+  <text x="466" y="437" class="pill-text">Projects</text>
+  <rect x="542" y="420" width="90" height="26" class="pill" />
+  <text x="554" y="437" class="pill-text">Ingestion</text>
+  <rect x="640" y="420" width="66" height="26" class="pill" />
+  <text x="652" y="437" class="pill-text">Issues</text>
+  <text x="378" y="474" class="box-sub">Validation · Scrubbing · Fingerprinting · Grouping</text>
+
+  <!-- Worker 2 -->
+  <rect x="752" y="356" width="376" height="142" class="card-worker" />
+  <text x="772" y="384" class="box-title">Worker 2 — Express API</text>
+  <rect x="1002" y="368" width="108" height="20" class="tag-green" />
+  <text x="1012" y="382" class="tag-green-text">SHARED PORT</text>
+  <text x="772" y="406" class="box-sub">Modular Monolith Handlers:</text>
+  <rect x="772" y="420" width="66" height="26" class="pill" />
+  <text x="788" y="437" class="pill-text">Auth</text>
+  <rect x="846" y="420" width="82" height="26" class="pill" />
+  <text x="860" y="437" class="pill-text">Projects</text>
+  <rect x="936" y="420" width="90" height="26" class="pill" />
+  <text x="948" y="437" class="pill-text">Ingestion</text>
+  <rect x="1034" y="420" width="76" height="26" class="pill" />
+  <text x="1046" y="437" class="pill-text">Events</text>
+  <text x="772" y="474" class="box-sub">Identical Express app · Stateless across workers</text>
+
+  <!-- FLOW ARROWS: Cluster -> Redis & MongoDB -->
+  <!-- Left: Cluster -> Redis -->
+  <path d="M 430 525 L 430 595" class="arrow-ingest" marker-end="url(#arrow-orange)" />
+  <rect x="275" y="546" width="310" height="22" class="flow-bg" />
+  <text x="282" y="561" class="flow-label" style="fill:#ffb49c;">Rate Limit (INCR) · Cache Read/Invalidate</text>
+
+  <!-- Right: Cluster -> MongoDB -->
+  <path d="M 850 525 L 850 595" class="arrow-db" marker-end="url(#arrow-green)" />
+  <rect x="710" y="546" width="280" height="22" class="flow-bg" />
+  <text x="718" y="561" class="flow-label" style="fill:#a9dfba;">Persist Events / Cache Miss Queries</text>
+
+  <!-- ROW 3: DATA STORES -->
+  <!-- Redis -->
+  <rect x="48" y="600" width="530" height="135" class="card-redis" />
+  <text x="72" y="628" class="eyebrow">In-Memory Store</text>
+  <text x="72" y="652" class="box-title">Redis (Valkey / Redis)</text>
+  <rect x="72" y="668" width="230" height="48" class="pill" />
+  <text x="86" y="688" class="pill-text">Ingestion Rate Limiter</text>
+  <text x="86" y="705" class="box-sub" style="font-size:11px;">Per-project sliding window</text>
+  <rect x="318" y="668" width="238" height="48" class="pill" />
+  <text x="332" y="688" class="pill-text">Dashboard Cache</text>
+  <text x="332" y="705" class="box-sub" style="font-size:11px;">Projects (60s) · Issues (30s)</text>
+
+  <!-- MongoDB -->
+  <rect x="622" y="600" width="530" height="135" class="card-mongo" />
+  <text x="646" y="628" class="eyebrow" style="fill:#83bd9a;">Durable Source of Truth</text>
+  <text x="646" y="652" class="box-title">MongoDB</text>
+  <rect x="646" y="668" width="112" height="44" class="pill" />
+  <text x="664" y="694" class="pill-text">Users</text>
+  <rect x="768" y="668" width="116" height="44" class="pill" />
+  <text x="784" y="694" class="pill-text">Projects</text>
+  <rect x="894" y="668" width="112" height="44" class="pill" />
+  <text x="912" y="694" class="pill-text">Issues</text>
+  <rect x="1016" y="668" width="112" height="44" class="pill" />
+  <text x="1034" y="694" class="pill-text">Events</text>
+
+  <!-- Footer -->
+  <text x="48" y="782" class="box-sub">Deliberately omitted: Kafka, Microservices, Kubernetes, Elasticsearch, Separate Load Balancer</text>
+  <text x="960" y="782" class="eyebrow" style="fill:#68726f;">SQUAWK ARCHITECTURE v1</text>
+</svg>

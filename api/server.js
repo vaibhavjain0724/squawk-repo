@@ -1,59 +1,29 @@
-
-// require("dotenv").config();
-
-// const express = require("express");
-// const mongoose = require("mongoose");
-// const cors = require("cors");
-// const helmet = require("helmet");
-// const authRoutes = require( "./auth" );
-// // Create our Express application
-// const app = express();
-
-// // Global middleware
-// app.use(helmet());
-// app.use(cors());
-// app.use(express.json({ limit: "50kb" }));
-
-// // Health check route
-// app.get("/health", (req, res) => {
-//   res.status(200).json({
-//     status: "OK",
-//     message: "Squawk API is running",
-//     database:
-//       mongoose.connection.readyState === 1
-//         ? "connected"
-//         : "disconnected",
-//   });
-// });
-
-// app.use("/api/auth", authRoutes);
-
-// // Start the application
-// const startServer = async () => {
-//   try {
-//     await mongoose.connect(process.env.MONGODB_URI);
-
-//     console.log("MongoDB connected successfully");
-
-//     const PORT = process.env.PORT || 5000;
-
-//     app.listen(PORT, () => {
-//       console.log(`Squawk API running on port ${PORT}`);
-//     });
-//   } catch (error) {
-//     console.error("Failed to start server:", error.message);
-//     process.exit(1);
-//   }
-// };
-
-// startServer();
-
-
 require("dotenv").config();
 
+const cluster = require("node:cluster");
+const os = require("node:os");
 const mongoose = require("mongoose");
 const app = require("./app");
 const { closeRedis, connectRedis } = require("./redis");
+
+function resolveWorkerCount() {
+  const raw = process.env.CLUSTER_WORKERS ?? process.env.WEB_CONCURRENCY;
+
+  if (raw !== undefined && raw !== "") {
+    const parsed = Number.parseInt(raw, 10);
+    if (Number.isInteger(parsed) && parsed > 0) {
+      return parsed;
+    }
+  }
+
+  const cpus =
+    typeof os.availableParallelism === "function"
+      ? os.availableParallelism()
+      : os.cpus().length;
+
+  // Keep worker count conservative (max 2 by default) for 512 MB memory tiers.
+  return Math.min(2, Math.max(1, cpus));
+}
 
 const startServer = async () => {
   if (!process.env.MONGODB_URI) {
@@ -69,19 +39,19 @@ const startServer = async () => {
   }
 
   await mongoose.connect(process.env.MONGODB_URI);
-  console.log("MongoDB connected successfully");
+  console.log(`[worker ${process.pid}] MongoDB connected successfully`);
 
   await connectRedis();
-  console.log("Redis connected successfully");
+  console.log(`[worker ${process.pid}] Redis connected successfully`);
 
   const PORT = process.env.PORT || 5000;
 
   const server = app.listen(PORT, () => {
-    console.log(`Squawk API running on port ${PORT}`);
+    console.log(`[worker ${process.pid}] Squawk API running on port ${PORT}`);
   });
 
   const shutdown = async (signal) => {
-    console.log(`${signal} received. Shutting down...`);
+    console.log(`[worker ${process.pid}] ${signal} received. Shutting down...`);
 
     server.close(async () => {
       await closeRedis();
@@ -94,11 +64,52 @@ const startServer = async () => {
   process.on("SIGINT", () => shutdown("SIGINT"));
 };
 
+function startCluster() {
+  const workerCount = resolveWorkerCount();
+
+  if (workerCount <= 1) {
+    return startServer();
+  }
+
+  if (cluster.isPrimary) {
+    let shuttingDown = false;
+    console.log(
+      `[primary ${process.pid}] Starting ${workerCount} Express API workers`
+    );
+
+    for (let i = 0; i < workerCount; i++) {
+      cluster.fork();
+    }
+
+    cluster.on("exit", (worker, code, signal) => {
+      if (shuttingDown) return;
+      console.warn(
+        `[primary ${process.pid}] Worker ${worker.process.pid} exited (${signal || code}). Respawning...`
+      );
+      cluster.fork();
+    });
+
+    const shutdownPrimary = (signal) => {
+      shuttingDown = true;
+      console.log(`[primary ${process.pid}] ${signal} received. Stopping workers...`);
+      for (const worker of Object.values(cluster.workers)) {
+        worker?.kill(signal);
+      }
+    };
+
+    process.on("SIGTERM", () => shutdownPrimary("SIGTERM"));
+    process.on("SIGINT", () => shutdownPrimary("SIGINT"));
+    return Promise.resolve();
+  }
+
+  return startServer();
+}
+
 if (require.main === module) {
-  startServer().catch((error) => {
+  startCluster().catch((error) => {
     console.error("Failed to start server:", error.message);
     process.exit(1);
   });
 }
 
-module.exports = { startServer };
+module.exports = { startServer, startCluster, resolveWorkerCount };

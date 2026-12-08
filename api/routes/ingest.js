@@ -7,6 +7,7 @@ const { rateLimitIngestion } = require("../middleware/rateLimit");
 
 const { scrubEvent } = require("../services/scrub");
 const { ingestEvent } = require("../services/ingestionService");
+const { invalidateProjectCache } = require("../services/cache");
 
 const router = express.Router();
 
@@ -102,6 +103,8 @@ router.post(
       req.project._id,
       event
     );
+
+    await invalidateProjectCache(req.project._id);
 
     return res.status(202).json({
       message: "Event accepted",
