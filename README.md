@@ -12,7 +12,7 @@ The project focuses on building a reliable backend with clear architecture, secu
 
 ### Implemented
 
-- **Error ingestion:** Receive application errors through the Node.js SDK and REST API.
+- **Error ingestion:** Receive application errors through the Node.js SDK, Browser SDK, and REST API.
 - **Automatic issue grouping:** Group recurring errors using fingerprints instead of creating a new issue for every occurrence.
 - **Event tracking:** Store individual error occurrences associated with their issues.
 - **Issue management:** View issue details, inspect stack traces, and update issue status.
@@ -30,7 +30,6 @@ The project focuses on building a reliable backend with clear architecture, secu
 - Keyword-based issue search.
 - Background workers for expensive processing.
 - Event retention and sampling policies.
-- Browser SDK.
 - RAG-based semantic retrieval for finding related errors and debugging context.
 - Improved observability, structured logging, and operational metrics.
 
@@ -43,7 +42,7 @@ The project focuses on building a reliable backend with clear architecture, secu
 | Database | MongoDB |
 | ODM | Mongoose |
 | Authentication | JWT, bcrypt |
-| SDK | Node.js |
+| SDKs | Node.js, Browser (ESM) |
 | Frontend | React, Vite |
 | Rate limiting (planned) | Redis-compatible Valkey |
 | Testing | Node.js test runner, Supertest, MongoDB Memory Server |
@@ -94,6 +93,8 @@ squawk/
 │   └── React dashboard
 │
 ├── sdk/
+│   ├── browser/
+│   │   └── Browser SDK
 │   └── node/
 │       └── Node.js SDK
 │

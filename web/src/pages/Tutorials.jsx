@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
 
 const nodeInstall = "npm install /path/to/squawk/sdk/node";
@@ -27,6 +28,38 @@ const Squawk = require("squawk-node-sdk");
 const app = express();
 // Register after application routes and before your final error response.
 app.use(Squawk.expressErrorHandler);`;
+
+const browserInstall = "npm install /path/to/squawk/sdk/browser";
+const browserSetup = `import Squawk from "squawk-browser-sdk";
+
+Squawk.init({
+  apiKey: "sq_pub_your_browser_key",
+  endpoint: "http://localhost:2005/api/v1/ingest",
+  environment: import.meta.env.MODE,
+  release: "web@1.0.0",
+});`;
+const browserCapture = `// Uncaught errors and unhandled promise rejections are captured automatically.
+// Use captureException or captureMessage for handled errors and custom signals:
+try {
+  submitCheckout(cart);
+} catch (error) {
+  await Squawk.captureException(error, {
+    user: { id: currentUser.id },
+    step: "payment",
+  });
+}
+
+await Squawk.captureMessage("Checkout retried", { attempt: 2 });`;
+const browserReactBoundary = `class SquawkErrorBoundary extends React.Component {
+  componentDidCatch(error, info) {
+    Squawk.captureException(error, {
+      componentStack: info.componentStack,
+    });
+  }
+  render() {
+    return this.props.children;
+  }
+}`;
 
 function CodeBlock({ label, code }) {
   const [copyState, setCopyState] = useState("Copy");
@@ -106,25 +139,41 @@ export default function Tutorials() {
           <span className="docs-index">02</span>
           <div>
             <h2>Browser SDK</h2>
-            <p>Prepare a browser project without confusing a public browser key with a server secret.</p>
+            <p>Capture client-side errors and unhandled promise rejections using a public browser key.</p>
           </div>
         </div>
-        <div className="docs-callout docs-callout--warning">
-          <strong>The browser SDK has not been implemented yet.</strong>
-          <p>There is no <code>sdk/browser</code> package, so Squawk does not currently provide a production browser install command, import, automatic error capture, promise-rejection handler, or React Error Boundary. This page intentionally does not invent those APIs.</p>
+        <div className="docs-callout">
+          <strong>Try it live without leaving Squawk.</strong>
+          <p>Open <Link to="/demo">Demo Playground</Link> in the sidebar, paste your <code>sq_pub_</code> browser key, and trigger real uncaught errors, rejected promises, and handled exceptions against your project.</p>
         </div>
         <div className="docs-steps">
           <section>
             <h3>Create a public browser key</h3>
-            <p>Open <a href="/projects">Projects</a>, select your project, and generate a browser ingestion key. Copy it when it is revealed; the API stores only its hash and cannot show the original value later.</p>
+            <p>Open <Link to="/projects">Projects</Link>, select your project, and generate a browser ingestion key. Copy it when it is revealed; the API stores only its hash and cannot show the original value later.</p>
           </section>
           <section>
             <h3>Understand the credential</h3>
             <p>A browser key begins with <code>sq_pub_</code> and is expected to be visible in a client-side bundle. It is not a secret server key. Origin restrictions, when added, are abuse control—not authentication.</p>
           </section>
           <section>
-            <h3>Use the integration demo</h3>
-            <p><code>examples/browser-demo</code> is a separate React test application. It defines the future integration contract and reports that the SDK is unavailable until a real bundle exposes <code>window.Squawk</code>. It is not a substitute for the SDK.</p>
+            <h3>Install the local package</h3>
+            <p>Install <code>squawk-browser-sdk</code> from its path in this repository.</p>
+            <CodeBlock label="Terminal" code={browserInstall} />
+          </section>
+          <section>
+            <h3>Initialize once in your app entry</h3>
+            <p>Calling <code>Squawk.init()</code> registers global <code>window</code> listeners for uncaught <code>error</code> and <code>unhandledrejection</code> events automatically (and exposes <code>window.Squawk</code>).</p>
+            <CodeBlock label="JavaScript" code={browserSetup} />
+          </section>
+          <section>
+            <h3>Manual capture &amp; React Error Boundary</h3>
+            <p>Use <code>captureException</code>, <code>captureMessage</code>, <code>setUser</code>, and <code>setContext</code> for handled errors, or wrap React subtrees in an Error Boundary.</p>
+            <CodeBlock label="JavaScript" code={browserCapture} />
+            <CodeBlock label="React Error Boundary" code={browserReactBoundary} />
+          </section>
+          <section>
+            <h3>Standalone integration demo</h3>
+            <p>You can also run <code>examples/browser-demo</code> as a separate Vite/React test app to verify cross-origin ingestion against your Squawk API.</p>
           </section>
         </div>
       </article>
@@ -140,7 +189,7 @@ export default function Tutorials() {
         <ol className="docs-checklist">
           <li>Send a test exception or message from your application.</li>
           <li>Select the same project in Squawk’s sidebar.</li>
-          <li>Open <a href="/issues">Issues</a> and confirm the new event is grouped under the expected error.</li>
+          <li>Open <Link to="/issues">Issues</Link> and confirm the new event is grouped under the expected error.</li>
           <li>Open the issue to inspect its event samples and stack trace.</li>
         </ol>
       </article>
