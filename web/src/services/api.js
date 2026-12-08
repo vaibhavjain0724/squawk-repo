@@ -1,15 +1,16 @@
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:2005").replace(/\/$/, "");
 
 export class ApiError extends Error {
-  constructor(message, status) {
+  constructor(message, status, code = null) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.code = code;
   }
 }
 
-async function request(path, { method = "GET", body, token } = {}) {
-  const headers = { Accept: "application/json" };
+async function request(path, { method = "GET", body, token, headers: extraHeaders } = {}) {
+  const headers = { Accept: "application/json", ...extraHeaders };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
 
@@ -28,7 +29,11 @@ async function request(path, { method = "GET", body, token } = {}) {
   const data = contentType.includes("application/json") ? await response.json() : null;
 
   if (!response.ok) {
-    throw new ApiError(data?.error || data?.message || "The request could not be completed.", response.status);
+    throw new ApiError(
+      data?.error || data?.message || "The request could not be completed.",
+      response.status,
+      data?.code || null
+    );
   }
 
   return data;
@@ -62,3 +67,10 @@ export const getIssue = (token, projectId, issueId) =>
   request(`/api/v1/projects/${projectId}/issues/${issueId}`, { token });
 export const updateIssueStatus = (token, projectId, issueId, status) =>
   request(`/api/v1/projects/${projectId}/issues/${issueId}`, { method: "PATCH", body: { status }, token });
+export const getProjectAnalytics = (token, projectId, range = "24h") =>
+  request(`/api/v1/projects/${projectId}/analytics?range=${encodeURIComponent(range)}`, { token });
+export const getDeveloperOverview = (token, developerKey = "") =>
+  request("/api/v1/admin/overview", {
+    token,
+    headers: developerKey ? { "X-Developer-Key": developerKey } : undefined,
+  });

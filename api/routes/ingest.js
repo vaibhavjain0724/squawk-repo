@@ -8,6 +8,7 @@ const { rateLimitIngestion } = require("../middleware/rateLimit");
 const { scrubEvent } = require("../services/scrub");
 const { ingestEvent } = require("../services/ingestionService");
 const { invalidateProjectCache } = require("../services/cache");
+const { recordErrorMetric } = require("../services/analytics");
 
 const router = express.Router();
 
@@ -103,6 +104,15 @@ router.post(
       req.project._id,
       event
     );
+
+    if (!result.duplicate) {
+      await recordErrorMetric({
+        projectId: req.project._id,
+        issueId: result.issueId,
+        event,
+        credentialType: req.credentialType
+      });
+    }
 
     await invalidateProjectCache(req.project._id);
 

@@ -17,7 +17,11 @@ function AppShell() {
         ? "Developer docs"
         : location.pathname.startsWith("/demo")
           ? "Demo playground"
-          : "Overview";
+          : location.pathname.startsWith("/analytics")
+            ? "Analytics"
+            : location.pathname.startsWith("/developer")
+              ? "Developer"
+              : "Overview";
   const initials = (user?.email || "U").slice(0, 2).toUpperCase();
 
   function handleLogout() {
@@ -53,6 +57,12 @@ function AppShell() {
           </NavLink>
           <NavLink to="/demo">
             <span>05</span> Demo playground
+          </NavLink>
+          <NavLink to="/analytics">
+            <span>06</span> Analytics
+          </NavLink>
+          <NavLink to="/developer">
+            <span>07</span> Developer
           </NavLink>
         </nav>
 

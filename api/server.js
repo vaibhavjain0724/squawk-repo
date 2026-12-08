@@ -5,6 +5,7 @@ const os = require("node:os");
 const mongoose = require("mongoose");
 const app = require("./app");
 const { closeRedis, connectRedis } = require("./redis");
+const { closeTimescale, connectTimescale } = require("./timescale");
 
 function resolveWorkerCount() {
   const raw = process.env.CLUSTER_WORKERS ?? process.env.WEB_CONCURRENCY;
@@ -44,6 +45,15 @@ const startServer = async () => {
   await connectRedis();
   console.log(`[worker ${process.pid}] Redis connected successfully`);
 
+  if (process.env.TIMESCALE_URL) {
+    try {
+      await connectTimescale();
+      console.log(`[worker ${process.pid}] TimescaleDB connected successfully`);
+    } catch (error) {
+      console.warn(`[worker ${process.pid}] TimescaleDB unavailable: ${error.message}`);
+    }
+  }
+
   const PORT = process.env.PORT || 5000;
 
   const server = app.listen(PORT, () => {
@@ -54,6 +64,7 @@ const startServer = async () => {
     console.log(`[worker ${process.pid}] ${signal} received. Shutting down...`);
 
     server.close(async () => {
+      await closeTimescale();
       await closeRedis();
       await mongoose.connection.close();
       process.exit(0);

@@ -11,6 +11,8 @@ import Projects from "./pages/Projects";
 import Signup from "./pages/Signup";
 import Tutorials from "./pages/Tutorials";
 import DemoPlayground from "./pages/DemoPlayground";
+import Analytics from "./pages/Analytics";
+import DeveloperDashboard from "./pages/DeveloperDashboard";
 
 function HomeRedirect() {
   const { isReady, isAuthenticated } = useAuth();
@@ -36,6 +38,8 @@ function App() {
               <Route path="/projects" element={<Projects />} />
               <Route path="/tutorials" element={<Tutorials />} />
               <Route path="/demo" element={<DemoPlayground />} />
+              <Route path="/analytics" element={<Analytics />} />
+              <Route path="/developer" element={<DeveloperDashboard />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -6,6 +6,8 @@ const authRoutes = require("./auth");
 const projectRoutes = require("./routes/projects");
 const ingestRoutes = require("./routes/ingest");
 const issueRoutes = require("./routes/issues");
+const analyticsRoutes = require("./routes/analytics");
+const adminRoutes = require("./routes/admin");
 
 const app = express();
 
@@ -27,6 +29,8 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/projects", projectRoutes);
 app.use("/api/v1", ingestRoutes);
 app.use("/api/v1/projects", issueRoutes);
+app.use("/api/v1/projects", analyticsRoutes);
+app.use("/api/v1/admin", adminRoutes);
 
 // 4. 404 handler
 app.use((req, res) => {
